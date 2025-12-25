@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura by Audrey | Fine Art Gallery</title>
+    <style>
+        /* Modern Minimalist Styling */
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #fafafa;
+            color: #333;
+        }
+
+        header {
+            text-align: center;
+            padding: 100px 20px; /* Increased padding for more image visibility */
+            background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://lh3.googleusercontent.com/d/1q7fRyYdv_i_prBPsXtk2_PhrTh1I4OfH');
+            background-size: cover;
+            background-position: center;
+            color: #fff; /* White text to stand out against the art */
+        }
+
+        header h1 {
+            font-weight: 300;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5); /* Subtle shadow for readability */
+        }
+
+        .subtitle {
+            font-style: italic;
+            color: #eee;
+            margin-top: 10px;
+            letter-spacing: 1px;
+        }
+
+        /* The Art Grid */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .art-card {
+            background-color: #fff;
+            overflow: hidden;
+            border-radius: 4px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .art-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .art-card img {
+            width: 100%;
+            height: 400px;;
+            object-fit: cover; /* Keeps images uniform */
+            display: block;
+        }
+
+        .art-info {
+            padding: 15px;
+            text-align: center;
+        }
+
+        .art-title {
+            font-weight: bold;
+            display: block;
+        }
+		
+		.description {
+    color: #666;
+    font-size: 0.9em;
+    display: block; /* Forces the description to its own line */
+    margin-bottom: 5px; /* Adds a little space before the price */
+}
+
+.price {
+    color: #666;
+    font-size: 0.9em;
+    display: block; /* Forces the price to its own line */
+    font-weight: bold; /* Optional: makes the price stand out */
+}
+
+       footer {
+    text-align: center;
+    padding: 40px;
+    font-size: 1.1em; /* Makes text bigger */
+    color: #aaa;
+    line-height: 1.8;
+}
+
+footer a {
+    color: #666;
+    text-decoration: none;
+    font-weight: bold; /* Bolds the email */
+}
+
+footer span {
+    font-size: 0.8em; /* Keeps the copyright line slightly smaller and elegant */
+}
+    </style>
+</head>
+<body>
+
+    <header>
+        
+    </header>
+
+    <div class="gallery" id="gallery">
+        <!-- Artwork will be loaded dynamically from Google Sheets -->
+    </div>
+
+<footer style="font-size: 1.1em; color: #888; text-align: center; padding: 40px; line-height: 1.8;">
+    Contact Audrey @ 
+    <a href="mailto:aurabyaudrey@gmail.com?subject=Inquiry%20regarding%20Aura%20by%20Audrey" 
+       style="color: #333; text-decoration: none; font-weight: bold;">
+       aurabyaudrey@gmail.com
+    </a> 
+    to purchase or with any questions
+    <br>
+    <span style="font-size: 0.85em; color: #aaa;">&copy; 2025 Aura by Audrey. All Rights Reserved.</span>
+</footer>
+
+<script>
+    // Google Sheets CSV URL
+    const sheetURL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQW3GWsgRM6lZwx82lWrYfKO6H62K5D1J6SX8wZpWbGHfgdjs-2mWV-Hh0jdLo1iVOIpkcy7dg1_Tqs/pub?output=csv';
+
+    // Function to parse CSV properly
+    function parseCSV(text) {
+        const lines = text.split('\n');
+        const result = [];
+
+        for (let i = 1; i < lines.length; i++) { // Skip header
+            const line = lines[i].trim();
+            if (!line) continue;
+
+            const cells = [];
+            let cell = '';
+            let inQuotes = false;
+
+            for (let j = 0; j < line.length; j++) {
+                const char = line[j];
+
+                if (char === '"') {
+                    inQuotes = !inQuotes;
+                } else if (char === ',' && !inQuotes) {
+                    cells.push(cell.trim());
+                    cell = '';
+                } else {
+                    cell += char;
+                }
+            }
+            cells.push(cell.trim());
+
+            if (cells.length >= 4) {
+                result.push({
+                    title: cells[0],
+                    description: cells[1],
+                    price: cells[2],
+                    imageID: cells[3]
+                });
+            }
+        }
+
+        return result;
+    }
+
+    // Fetch and display artwork
+    fetch(sheetURL, { mode: 'cors' })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return response.text();
+        })
+        .then(data => {
+            const artworks = parseCSV(data);
+            const gallery = document.getElementById('gallery');
+
+            if (artworks.length === 0) {
+                throw new Error('No artwork data found');
+            }
+
+            artworks.forEach(art => {
+                if (!art.title || !art.imageID) return;
+
+                const artCard = document.createElement('div');
+                artCard.className = 'art-card';
+                artCard.innerHTML = `
+                    <img src="https://lh3.googleusercontent.com/d/${art.imageID}" alt="${art.title}">
+                    <div class="art-info">
+                        <span class="art-title">${art.title}</span>
+                        <span class="description">${art.description}</span>
+                        <span class="price">Price: ${art.price}</span>
+                    </div>
+                `;
+
+                gallery.appendChild(artCard);
+            });
+        })
+        .catch(error => {
+            console.error('Error loading artwork data:', error);
+            // Fallback: Load hardcoded data
+            const gallery = document.getElementById('gallery');
+            const fallbackData = [
+                { title: 'Ethereal Morning', description: 'Oil on Canvas', price: '$24.95', imageID: '1HqgxF_a8XtwQ87dQdQz0TtJY8s-csz0H' },
+                { title: 'Sunset Glow', description: 'Acrylic, 16x20', price: '$16.95', imageID: '1nOVy-7RENVsDyURifgcKzl1CfJnt3-Dd' },
+                { title: 'Ocean Breeze', description: 'Watercolor 8x11', price: '$32.95', imageID: '1rVygAVV2Zj7G5ngrDMIejNd8tFST7gjj' }
+            ];
+
+            fallbackData.forEach(art => {
+                const artCard = document.createElement('div');
+                artCard.className = 'art-card';
+                artCard.innerHTML = `
+                    <img src="https://lh3.googleusercontent.com/d/${art.imageID}" alt="${art.title}">
+                    <div class="art-info">
+                        <span class="art-title">${art.title}</span>
+                        <span class="description">${art.description}</span>
+                        <span class="price">Price: ${art.price}</span>
+                    </div>
+                `;
+                gallery.appendChild(artCard);
+            });
+        });
+</script>
+
+</body>
+</html>
